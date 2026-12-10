@@ -184,7 +184,7 @@ def recovery_page() -> None:
     show = rec.rename(columns={"supplier": "Supplier", "invoice": "Invoice", "source": "Source", "reason": "Reason",
                                "claim": "Claim", "status": "Status"})
     st.dataframe(show, hide_index=True, height=35 * (len(show) + 1) + 3,
-                 column_config={"Claim": st.column_config.NumberColumn(format="dollar")}, **C.dfw())
+                 column_config={"Claim": st.column_config.NumberColumn(format="$%.2f")}, **C.dfw())
     st.markdown(f"**Total recoverable: {C.money(rec.claim.sum())}**")
     st.caption("Agents propose claims; a person decides on each one.")
 
@@ -225,9 +225,12 @@ def trail_status() -> None:
                  if bad < len(log) else "Audit trail broken: entries were removed from the end, or the trail was replaced.")
     elif off:
         st.error(f"The recorded decisions do not match the audit trail for {len(off)} finding(s): {', '.join(off[:8])}.")
+    elif not log:
+        st.info("No decisions recorded yet. Every approve, reject, hold and release is written here, each entry "
+                "fingerprinted with the one before.")
     else:
-        st.success(f"Audit trail intact: {len(log)} entries, each fingerprinted with the one before, the whole trail "
-                   "sealed, and every decision matches it.")
+        st.success(f"Audit trail intact: {len(log)} entr{'y' if len(log) == 1 else 'ies'}, each fingerprinted with "
+                   "the one before, the whole trail sealed, and every decision matches it.")
 
 
 def live_activity() -> None:

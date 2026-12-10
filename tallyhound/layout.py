@@ -389,9 +389,10 @@ def findings_tab() -> None:
         return (0 < float(r.amount) < L["materiality"] and r.severity != "High") or triage.demoted(str(r.clause))
     main = [g for g in groups if not all(minor(r) for r in g)]
     small = [g for g in groups if all(minor(r) for r in g)]
-    done = sum(all(x.id in S.decisions for x in g) for g in main)
-    st.caption(f"{len(main)} cases ({done} decided), most important first: severity, amount and the Skeptic's "
-               "confidence together, so a large Medium can come before a small High.")
+    done = sum(all(x.id in S.decisions for x in g) for g in main + small)
+    extra = f", including {len(small)} minor item{'s' if len(small) != 1 else ''} listed at the bottom" if small else ""
+    st.caption(f"{len(main) + len(small)} cases ({done} decided){extra}. Most important first: severity, amount and "
+               "the Skeptic's confidence together, so a large Medium can come before a small High.")
     limit = S.get("rev_n", PAGE)
     for g in main[:limit]:
         case_row(g)
